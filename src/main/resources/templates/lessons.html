@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lessons - Morse Translator</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a href="/dashboard" class="logo">Morse<span>Code</span></a>
+    <div class="nav-links">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/translate">Translate</a>
+        <a href="/lessons" class="active">Lessons</a>
+        <a href="/leaderboard">Leaderboard</a>
+        <a href="/profile">Profile</a>
+    </div>
+    <div class="user-info">
+        <span class="streak-badge">🔥 <span th:text="${user.currentStreak}">0</span></span>
+        <span class="xp-badge" th:text="${user.totalXp} + ' XP'">0 XP</span>
+        <a href="/logout" class="btn btn-secondary">Logout</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div th:if="${param.locked}" class="alert alert-error">
+        🔒 This lesson is locked! Complete previous lessons first.
+    </div>
+
+    <div class="card" style="margin-bottom: 30px;">
+        <h1 style="margin-bottom: 10px;">📚 Morse Code Lessons</h1>
+        <p style="color: #666;">Master Morse code step by step. Each lesson introduces 2-4 new characters.
+            Complete lessons to unlock the next ones and earn XP!</p>
+
+        <div class="profile-stats" style="margin-top: 20px;">
+            <div class="stat-card">
+                <div class="stat-value" th:text="${user.completedLessons.size()} + ' / ' + ${lessons.size()}">0/18</div>
+                <div class="stat-label">Lessons Completed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" th:text="${user.currentLevel}">1</div>
+                <div class="stat-label">Current Level</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" th:text="${user.totalXp}">0</div>
+                <div class="stat-label">Total XP</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" th:text="${user.longestStreak}">0</div>
+                <div class="stat-label">Best Streak</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Beginner Lessons -->
+    <div class="card">
+        <h2 class="card-title" style="margin-bottom: 20px;">🌱 Beginner</h2>
+        <div class="lessons-grid">
+            <th:block th:each="lesson : ${lessons}" th:if="${lesson.difficulty == 'BEGINNER'}">
+                <div th:class="'lesson-card' + (${user.completedLessons.contains(lesson.lessonNumber)} ? ' completed' : '') + (${lesson.lessonNumber > user.currentLevel} ? ' locked' : '')"
+                     th:onclick="${lesson.lessonNumber <= user.currentLevel} ? 'window.location.href=\'/lessons/' + ${lesson.lessonNumber} + '\'' : ''">
+
+                    <span th:if="${lesson.lessonNumber > user.currentLevel}" class="lock-icon">🔒</span>
+                    <span th:if="${user.completedLessons.contains(lesson.lessonNumber)}" class="check-icon">✅</span>
+
+                    <div class="lesson-number" th:text="${lesson.lessonNumber}">1</div>
+                    <h3 class="lesson-title" th:text="${lesson.title}">Lesson Title</h3>
+                    <p class="lesson-desc" th:text="${lesson.description}">Description</p>
+
+                    <div style="margin: 15px 0;">
+                        <strong>Characters: </strong>
+                        <span th:each="char, iter : ${lesson.characters}">
+                                <span th:text="${char}">A</span><span th:if="${!iter.last}">, </span>
+                            </span>
+                    </div>
+
+                    <div class="lesson-meta">
+                        <span class="lesson-xp" th:text="${lesson.xpReward} + ' XP'">50 XP</span>
+                        <span class="lesson-difficulty BEGINNER">BEGINNER</span>
+                    </div>
+                </div>
+            </th:block>
+        </div>
+    </div>
+
+    <!-- Intermediate Lessons -->
+    <div class="card">
+        <h2 class="card-title" style="margin-bottom: 20px;">📈 Intermediate</h2>
+        <div class="lessons-grid">
+            <th:block th:each="lesson : ${lessons}" th:if="${lesson.difficulty == 'INTERMEDIATE'}">
+                <div th:class="'lesson-card' + (${user.completedLessons.contains(lesson.lessonNumber)} ? ' completed' : '') + (${lesson.lessonNumber > user.currentLevel} ? ' locked' : '')"
+                     th:onclick="${lesson.lessonNumber <= user.currentLevel} ? 'window.location.href=\'/lessons/' + ${lesson.lessonNumber} + '\'' : ''">
+
+                    <span th:if="${lesson.lessonNumber > user.currentLevel}" class="lock-icon">🔒</span>
+                    <span th:if="${user.completedLessons.contains(lesson.lessonNumber)}" class="check-icon">✅</span>
+
+                    <div class="lesson-number" th:text="${lesson.lessonNumber}">1</div>
+                    <h3 class="lesson-title" th:text="${lesson.title}">Lesson Title</h3>
+                    <p class="lesson-desc" th:text="${lesson.description}">Description</p>
+
+                    <div style="margin: 15px 0;">
+                        <strong>Characters: </strong>
+                        <span th:each="char, iter : ${lesson.characters}">
+                                <span th:text="${char}">A</span><span th:if="${!iter.last}">, </span>
+                            </span>
+                    </div>
+
+                    <div class="lesson-meta">
+                        <span class="lesson-xp" th:text="${lesson.xpReward} + ' XP'">50 XP</span>
+                        <span class="lesson-difficulty INTERMEDIATE">INTERMEDIATE</span>
+                    </div>
+                </div>
+            </th:block>
+        </div>
+    </div>
+
+    <!-- Advanced Lessons -->
+    <div class="card">
+        <h2 class="card-title" style="margin-bottom: 20px;">🚀 Advanced</h2>
+        <div class="lessons-grid">
+            <th:block th:each="lesson : ${lessons}" th:if="${lesson.difficulty == 'ADVANCED'}">
+                <div th:class="'lesson-card' + (${user.completedLessons.contains(lesson.lessonNumber)} ? ' completed' : '') + (${lesson.lessonNumber > user.currentLevel} ? ' locked' : '')"
+                     th:onclick="${lesson.lessonNumber <= user.currentLevel} ? 'window.location.href=\'/lessons/' + ${lesson.lessonNumber} + '\'' : ''">
+
+                    <span th:if="${lesson.lessonNumber > user.currentLevel}" class="lock-icon">🔒</span>
+                    <span th:if="${user.completedLessons.contains(lesson.lessonNumber)}" class="check-icon">✅</span>
+
+                    <div class="lesson-number" th:text="${lesson.lessonNumber}">1</div>
+                    <h3 class="lesson-title" th:text="${lesson.title}">Lesson Title</h3>
+                    <p class="lesson-desc" th:text="${lesson.description}">Description</p>
+
+                    <div style="margin: 15px 0;">
+                        <strong>Characters: </strong>
+                        <span th:each="char, iter : ${lesson.characters}">
+                                <span th:text="${char}">A</span><span th:if="${!iter.last}">, </span>
+                            </span>
+                    </div>
+
+                    <div class="lesson-meta">
+                        <span class="lesson-xp" th:text="${lesson.xpReward} + ' XP'">50 XP</span>
+                        <span class="lesson-difficulty ADVANCED">ADVANCED</span>
+                    </div>
+                </div>
+            </th:block>
+        </div>
+    </div>
+</div>
+</body>
+</html>

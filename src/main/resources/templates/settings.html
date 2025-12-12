@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Morse Translator</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a href="/dashboard" class="logo">Morse<span>Code</span></a>
+    <div class="nav-links">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/translate">Translate</a>
+        <a href="/lessons">Lessons</a>
+        <a href="/leaderboard">Leaderboard</a>
+        <a href="/profile" class="active">Profile</a>
+    </div>
+    <div class="user-info">
+        <span class="streak-badge">🔥 <span th:text="${user.currentStreak}">0</span></span>
+        <span class="xp-badge" th:text="${user.totalXp} + ' XP'">0 XP</span>
+        <a href="/logout" class="btn btn-secondary">Logout</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="card" style="max-width: 600px; margin: 0 auto;">
+        <h1 style="margin-bottom: 30px;">⚙️ Settings</h1>
+
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+        <form th:action="@{/profile/settings}" method="post">
+            <div class="settings-group">
+                <h3>Preferences</h3>
+
+                <div class="setting-item">
+                    <div>
+                        <strong>Sound Effects</strong>
+                        <p style="font-size: 14px; color: #666;">Play sounds during lessons</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" name="soundEnabled"
+                               th:checked="${user.soundEnabled}">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-item">
+                    <div>
+                        <strong>Dark Mode</strong>
+                        <p style="font-size: 14px; color: #666;">Use dark theme (coming soon)</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" name="darkMode"
+                               th:checked="${user.darkMode}">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-item">
+                    <div>
+                        <strong>Email Notifications</strong>
+                        <p style="font-size: 14px; color: #666;">Receive streak reminders</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" name="emailNotifications"
+                               th:checked="${user.emailNotifications}">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 30px;">
+                <button type="submit" class="btn btn-primary">Save Settings</button>
+                <a href="/profile" class="btn btn-secondary">Back to Profile</a>
+            </div>
+        </form>
+
+        <hr style="margin: 40px 0; border: none; border-top: 2px solid #f0f0f0;">
+
+        <div class="settings-group">
+            <h3 style="color: #c92a2a;">Danger Zone</h3>
+
+            <div class="setting-item" style="background: #fff5f5; border: 1px solid #ffc9c9;">
+                <div>
+                    <strong style="color: #c92a2a;">Delete Account</strong>
+                    <p style="font-size: 14px; color: #666;">
+                        Permanently delete your account and all data
+                    </p>
+                </div>
+                <button type="button" class="btn btn-danger" onclick="confirmDelete()">
+                    Delete
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form id="deleteForm" th:action="@{/profile/delete}" method="post" style="display: none;"></form>
+
+<script>
+    function confirmDelete() {
+        if (confirm('Are you sure you want to delete your account? This action cannot be undone!')) {
+            if (confirm('This will permanently delete all your progress, XP, and history. Continue?')) {
+                document.getElementById('deleteForm').submit();
+            }
+        }
+    }
+</script>
+</body>
+</html>

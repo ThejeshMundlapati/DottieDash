@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Practice - Morse Translator</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a href="/dashboard" class="logo">Morse<span>Code</span></a>
+    <div class="nav-links">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/translate">Translate</a>
+        <a href="/lessons" class="active">Lessons</a>
+        <a href="/leaderboard">Leaderboard</a>
+        <a href="/profile">Profile</a>
+    </div>
+    <div class="user-info">
+        <span class="streak-badge">🔥 <span id="userStreak" th:text="${user.currentStreak}">0</span></span>
+        <span class="xp-badge" id="userXp" th:text="${user.totalXp} + ' XP'">0 XP</span>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="practice-container">
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2>Lesson <span th:text="${lesson.lessonNumber}">1</span> Practice</h2>
+                <span id="questionCounter">1 / 10</span>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 10%;"></div>
+            </div>
+
+            <div class="question-card" id="questionCard">
+                <div id="questionText" class="question-text">Loading...</div>
+                <div id="morseDisplay" class="morse-display" style="display: none;"></div>
+
+                <input type="text" id="answerInput" class="form-group answer-input"
+                       placeholder="Type your answer" autocomplete="off">
+
+                <div id="feedback" class="feedback" style="display: none;"></div>
+
+                <div style="margin-top: 20px;">
+                    <button id="submitBtn" class="btn btn-primary" onclick="checkAnswer()">
+                        Submit Answer
+                    </button>
+                    <button id="nextBtn" class="btn btn-success" onclick="nextQuestion()" style="display: none;">
+                        Next Question →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Result Modal -->
+<div id="resultModal" class="modal-overlay" style="display: none;">
+    <div class="modal-content">
+        <div id="modalIcon" class="modal-icon">🎉</div>
+        <h2 id="modalTitle">Congratulations!</h2>
+        <p id="modalMessage">You completed the lesson!</p>
+        <div id="modalStats" style="margin: 20px 0;">
+            <p>Score: <strong id="finalScore">0%</strong></p>
+            <p>XP Earned: <strong id="xpEarned">0 XP</strong></p>
+            <p id="streakInfo" style="display: none;">🔥 Streak: <strong id="streakCount">0</strong> days</p>
+        </div>
+        <div id="modalButtons">
+            <a href="/lessons" class="btn btn-secondary">Back to Lessons</a>
+            <button class="btn btn-primary" onclick="restartLesson()">Try Again</button>
+            <a id="nextLessonBtn" class="btn btn-success" style="display: none;" onclick="goToNextLesson()">
+                Next Lesson →
+            </a>
+        </div>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    var lessonNumber = /*[[${lesson.lessonNumber}]]*/ 1;
+    var lessonXpReward = /*[[${lesson.xpReward}]]*/ 50;
+    var totalQuestions = 10;
+    var currentQuestion = 0;
+    var correctAnswers = 0;
+    var questions = [];
+    var answered = false;
+
+    // Load questions on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Page loaded, lesson number:', lessonNumber);
+        loadQuestions();
+    });
+
+    // Allow Enter key to submit
+    document.getElementById('answerInput').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            if (answered) {
+                nextQuestion();
+            } else {
+                checkAnswer();
+            }
+        }
+    });
+
+    function loadQuestions() {
+        console.log('Loading questions for lesson', lessonNumber);
+        fetch('/lessons/' + lessonNumber + '/questions?count=' + totalQuestions)
+            .then(function(res) {
+                return res.json();
+            })
+            .then(function(data) {
+                console.log('Questions loaded:', data.length);
+                questions = data;
+                currentQuestion = 0;
+                correctAnswers = 0;
+                showQuestion();
+            })
+            .catch(function(error) {
+                console.error('Error loading questions:', error);
+                document.getElementById('questionText').textContent = 'Error loading questions. Please refresh.';
+            });
+    }
+
+    function showQuestion() {
+        if (currentQuestion >= questions.length) {
+            finishLesson();
+            return;
+        }
+
+        var q = questions[currentQuestion];
+        answered = false;
+
+        document.getElementById('questionText').textContent = q.question;
+        document.getElementById('answerInput').value = '';
+        document.getElementById('answerInput').focus();
+        document.getElementById('feedback').style.display = 'none';
+        document.getElementById('submitBtn').style.display = 'inline-block';
+        document.getElementById('nextBtn').style.display = 'none';
+
+        if (q.type === 'MORSE_TO_TEXT') {
+            document.getElementById('morseDisplay').textContent = q.morse;
+            document.getElementById('morseDisplay').style.display = 'block';
+        } else {
+            document.getElementById('morseDisplay').style.display = 'none';
+        }
+
+        updateProgress();
+    }
+
+    function checkAnswer() {
+        if (answered) return;
+
+        var userAnswer = document.getElementById('answerInput').value.trim().toUpperCase();
+        var q = questions[currentQuestion];
+        var correctAnswer = q.answer.toUpperCase();
+
+        var feedback = document.getElementById('feedback');
+        answered = true;
+
+        if (userAnswer === correctAnswer) {
+            correctAnswers++;
+            feedback.className = 'feedback correct';
+            feedback.textContent = '✓ Correct!';
+        } else {
+            feedback.className = 'feedback incorrect';
+            feedback.textContent = '✗ Incorrect. The answer was: ' + q.answer;
+        }
+
+        feedback.style.display = 'block';
+        document.getElementById('submitBtn').style.display = 'none';
+        document.getElementById('nextBtn').style.display = 'inline-block';
+    }
+
+    function nextQuestion() {
+        currentQuestion++;
+        if (currentQuestion >= totalQuestions) {
+            finishLesson();
+        } else {
+            showQuestion();
+        }
+    }
+
+    function updateProgress() {
+        var progress = ((currentQuestion + 1) / totalQuestions) * 100;
+        document.getElementById('progressFill').style.width = progress + '%';
+        document.getElementById('questionCounter').textContent = (currentQuestion + 1) + ' / ' + totalQuestions;
+    }
+
+    function finishLesson() {
+        console.log('=== FINISH LESSON CALLED ===');
+        console.log('Lesson Number:', lessonNumber);
+        console.log('Correct answers:', correctAnswers, '/', totalQuestions);
+
+        var requestBody = {
+            correctAnswers: correctAnswers,
+            totalQuestions: totalQuestions
+        };
+
+        console.log('Request body:', JSON.stringify(requestBody));
+        console.log('Posting to:', '/lessons/' + lessonNumber + '/complete');
+
+        // Get CSRF token if present
+        var csrfToken = document.querySelector('meta[name="_csrf"]');
+        var csrfHeader = document.querySelector('meta[name="_csrf_header"]');
+
+        var headers = {
+            'Content-Type': 'application/json'
+        };
+
+        if (csrfToken && csrfHeader) {
+            headers[csrfHeader.content] = csrfToken.content;
+        }
+
+        fetch('/lessons/' + lessonNumber + '/complete', {
+            method: 'POST',
+            headers: headers,
+            body: JSON.stringify(requestBody),
+            credentials: 'same-origin'
+        })
+            .then(function(res) {
+                console.log('Response status:', res.status);
+                console.log('Response ok:', res.ok);
+                if (!res.ok) {
+                    console.log('Response not OK, status text:', res.statusText);
+                }
+                return res.text();
+            })
+            .then(function(text) {
+                console.log('Raw response:', text);
+                try {
+                    var data = JSON.parse(text);
+                    console.log('Parsed response:', data);
+                    showResultModal(data);
+                } catch (e) {
+                    console.error('Failed to parse JSON:', e);
+                    console.log('Response was:', text);
+                    // Show modal with calculated values
+                    var calculatedScore = Math.round((correctAnswers / totalQuestions) * 100);
+                    showResultModal({
+                        passed: calculatedScore >= 70,
+                        score: calculatedScore,
+                        xpEarned: 0,
+                        nextLesson: lessonNumber + 1
+                    });
+                }
+            })
+            .catch(function(error) {
+                console.error('Fetch error:', error);
+                // Show modal with calculated values even if server fails
+                var calculatedScore = Math.round((correctAnswers / totalQuestions) * 100);
+                showResultModal({
+                    passed: calculatedScore >= 70,
+                    score: calculatedScore,
+                    xpEarned: 0,
+                    nextLesson: lessonNumber + 1
+                });
+            });
+    }
+
+    function showResultModal(data) {
+        console.log('Showing result modal with data:', data);
+
+        var modal = document.getElementById('resultModal');
+        var icon = document.getElementById('modalIcon');
+        var title = document.getElementById('modalTitle');
+        var message = document.getElementById('modalMessage');
+        var scoreEl = document.getElementById('finalScore');
+        var xpEl = document.getElementById('xpEarned');
+        var nextLessonBtn = document.getElementById('nextLessonBtn');
+        var streakInfo = document.getElementById('streakInfo');
+        var streakCount = document.getElementById('streakCount');
+
+        // Get values with fallbacks
+        var score = (data.score !== undefined && data.score !== null) ? data.score : Math.round((correctAnswers / totalQuestions) * 100);
+        var xpEarned = (data.xpEarned !== undefined && data.xpEarned !== null) ? data.xpEarned : 0;
+        var passed = (data.passed !== undefined && data.passed !== null) ? data.passed : (score >= 70);
+        var streak = (data.streak !== undefined && data.streak !== null) ? data.streak : 0;
+        var nextLesson = (data.nextLesson !== undefined) ? data.nextLesson : (lessonNumber + 1);
+
+        console.log('Parsed values - score:', score, 'xpEarned:', xpEarned, 'passed:', passed);
+
+        if (passed) {
+            icon.textContent = '🎉';
+            icon.className = 'modal-icon success';
+            title.textContent = 'Congratulations!';
+            message.textContent = 'You passed the lesson!';
+
+            // Show next lesson button
+            if (nextLesson <= 18) {
+                nextLessonBtn.href = '/lessons/' + nextLesson;
+                nextLessonBtn.style.display = 'inline-block';
+            }
+
+            // Show streak
+            if (streak > 0) {
+                streakCount.textContent = streak;
+                streakInfo.style.display = 'block';
+            }
+
+            // Update header XP and streak
+            if (data.totalXp !== undefined) {
+                document.getElementById('userXp').textContent = data.totalXp + ' XP';
+            }
+            if (streak > 0) {
+                document.getElementById('userStreak').textContent = streak;
+            }
+        } else {
+            icon.textContent = '😢';
+            icon.className = 'modal-icon fail';
+            title.textContent = 'Keep Practicing!';
+            message.textContent = 'You need 70% to pass. Try again!';
+            nextLessonBtn.style.display = 'none';
+            streakInfo.style.display = 'none';
+        }
+
+        scoreEl.textContent = score + '%';
+        xpEl.textContent = xpEarned + ' XP';
+
+        modal.style.display = 'flex';
+    }
+
+    function restartLesson() {
+        document.getElementById('resultModal').style.display = 'none';
+        loadQuestions();
+    }
+
+    function goToNextLesson() {
+        var nextLessonNum = lessonNumber + 1;
+        if (nextLessonNum <= 18) {
+            window.location.href = '/lessons/' + nextLessonNum;
+        } else {
+            window.location.href = '/lessons';
+        }
+    }
+</script>
+</body>
+</html>

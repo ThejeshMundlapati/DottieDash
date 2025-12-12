@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leaderboard - Morse Translator</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a href="/dashboard" class="logo">Morse<span>Code</span></a>
+    <div class="nav-links">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/translate">Translate</a>
+        <a href="/lessons">Lessons</a>
+        <a href="/leaderboard" class="active">Leaderboard</a>
+        <a href="/profile">Profile</a>
+    </div>
+    <div class="user-info">
+        <span class="streak-badge">🔥 <span th:text="${user.currentStreak}">0</span></span>
+        <span class="xp-badge" th:text="${user.totalXp} + ' XP'">0 XP</span>
+        <a href="/logout" class="btn btn-secondary">Logout</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="card">
+        <div class="card-header">
+            <h1 class="card-title">🏆 Leaderboard</h1>
+            <div>
+                Your Rank: <strong th:text="'#' + ${currentUserRank}">#1</strong>
+            </div>
+        </div>
+
+        <table class="leaderboard-table">
+            <thead>
+            <tr>
+                <th style="width: 80px;">Rank</th>
+                <th>User</th>
+                <th style="text-align: center;">Level</th>
+                <th style="text-align: center;">Streak</th>
+                <th style="text-align: center;">Lessons</th>
+                <th style="text-align: right;">XP</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="player, iter : ${leaderboard}"
+                th:class="${player.id == user.id} ? 'current-user' : ''">
+                <td>
+                    <div th:class="'rank-badge ' + (${iter.index < 3} ? 'rank-' + (${iter.index + 1}) : 'rank-other')">
+                        <span th:if="${iter.index == 0}">🥇</span>
+                        <span th:if="${iter.index == 1}">🥈</span>
+                        <span th:if="${iter.index == 2}">🥉</span>
+                        <span th:if="${iter.index > 2}" th:text="${iter.index + 1}">4</span>
+                    </div>
+                </td>
+                <td>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div style="width: 40px; height: 40px; border-radius: 50%;
+                                            background: linear-gradient(135deg, #667eea, #764ba2);
+                                            display: flex; align-items: center; justify-content: center;
+                                            color: white; font-weight: bold;">
+                            <span th:text="${player.firstName?.charAt(0)}">U</span>
+                        </div>
+                        <div>
+                            <div th:text="${player.username}" style="font-weight: bold;">username</div>
+                            <div th:text="${player.firstName + ' ' + player.lastName}"
+                                 style="font-size: 12px; color: #666;">Full Name</div>
+                        </div>
+                        <span th:if="${player.id == user.id}"
+                              style="background: #667eea; color: white; padding: 2px 8px;
+                                             border-radius: 10px; font-size: 12px;">You</span>
+                    </div>
+                </td>
+                <td style="text-align: center;">
+                            <span style="background: #f0f0f0; padding: 5px 12px; border-radius: 15px;">
+                                Lvl <span th:text="${player.currentLevel}">1</span>
+                            </span>
+                </td>
+                <td style="text-align: center;">
+                            <span class="streak-badge" th:if="${player.currentStreak > 0}">
+                                🔥 <span th:text="${player.currentStreak}">0</span>
+                            </span>
+                    <span th:if="${player.currentStreak == 0}" style="color: #999;">-</span>
+                </td>
+                <td style="text-align: center;" th:text="${player.completedLessons.size()}">0</td>
+                <td style="text-align: right;">
+                    <span class="xp-badge" th:text="${player.totalXp} + ' XP'">0 XP</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div th:if="${leaderboard.isEmpty()}" style="text-align: center; padding: 40px; color: #666;">
+            <div style="font-size: 48px; margin-bottom: 20px;">🏆</div>
+            <p>No users on the leaderboard yet. Be the first to earn XP!</p>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Translate - Morse Translator</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a href="/dashboard" class="logo">Morse<span>Code</span></a>
+    <div class="nav-links">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/translate" class="active">Translate</a>
+        <a href="/lessons">Lessons</a>
+        <a href="/leaderboard">Leaderboard</a>
+        <a href="/profile">Profile</a>
+    </div>
+    <div class="user-info" th:if="${user != null}">
+        <span class="streak-badge">🔥 <span th:text="${user.currentStreak}">0</span></span>
+        <span class="xp-badge" th:text="${user.totalXp} + ' XP'">0 XP</span>
+        <a href="/logout" class="btn btn-secondary">Logout</a>
+    </div>
+    <div th:if="${user == null}">
+        <a href="/login" class="btn btn-primary">Login</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="card">
+        <h1 class="card-title" style="text-align: center; margin-bottom: 30px;">
+            🔄 Morse Code Translator
+        </h1>
+
+        <div class="translator-tabs">
+            <button class="tab active" onclick="switchTab('text-to-morse')">
+                📝 Text to Morse
+            </button>
+            <button class="tab" onclick="switchTab('morse-to-text')">
+                🔊 Morse to Text
+            </button>
+        </div>
+
+        <!-- Text to Morse -->
+        <div id="text-to-morse" class="translator-content active">
+            <div class="translation-box">
+                <div class="form-group">
+                    <label>Enter Text</label>
+                    <textarea id="textInput" placeholder="Type your message here..."
+                              oninput="translateTextToMorse()"></textarea>
+                </div>
+                <button class="swap-btn" onclick="swapAndSwitch()">⇄</button>
+                <div class="form-group">
+                    <label>Morse Code Output</label>
+                    <textarea id="morseOutput" readonly
+                              placeholder="Morse code will appear here..."></textarea>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn btn-primary" onclick="copyToClipboard('morseOutput')">
+                    📋 Copy Morse Code
+                </button>
+                <button class="btn btn-secondary" onclick="clearFields('text-to-morse')">
+                    🗑️ Clear
+                </button>
+            </div>
+        </div>
+
+        <!-- Morse to Text -->
+        <div id="morse-to-text" class="translator-content">
+            <div class="translation-box">
+                <div class="form-group">
+                    <label>Enter Morse Code</label>
+                    <textarea id="morseInput"
+                              placeholder="Use dots (.) and dashes (-). Separate letters with spaces, words with ' / '"></textarea>
+                </div>
+                <button class="swap-btn" onclick="swapAndSwitch()">⇄</button>
+                <div class="form-group">
+                    <label>Text Output</label>
+                    <textarea id="textOutput" readonly
+                              placeholder="Decoded text will appear here..."></textarea>
+                </div>
+            </div>
+            <div id="morseError" class="alert alert-error" style="display: none;"></div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn btn-primary" onclick="translateMorseToText()">
+                    🔄 Translate
+                </button>
+                <button class="btn btn-secondary" onclick="copyToClipboard('textOutput')">
+                    📋 Copy Text
+                </button>
+                <button class="btn btn-secondary" onclick="clearFields('morse-to-text')">
+                    🗑️ Clear
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Morse Code Reference -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">📖 Morse Code Reference</h2>
+        </div>
+        <div class="char-grid">
+            <div class="char-item"><div class="char-letter">A</div><div class="char-morse">.-</div></div>
+            <div class="char-item"><div class="char-letter">B</div><div class="char-morse">-...</div></div>
+            <div class="char-item"><div class="char-letter">C</div><div class="char-morse">-.-.</div></div>
+            <div class="char-item"><div class="char-letter">D</div><div class="char-morse">-..</div></div>
+            <div class="char-item"><div class="char-letter">E</div><div class="char-morse">.</div></div>
+            <div class="char-item"><div class="char-letter">F</div><div class="char-morse">..-.</div></div>
+            <div class="char-item"><div class="char-letter">G</div><div class="char-morse">--.</div></div>
+            <div class="char-item"><div class="char-letter">H</div><div class="char-morse">....</div></div>
+            <div class="char-item"><div class="char-letter">I</div><div class="char-morse">..</div></div>
+            <div class="char-item"><div class="char-letter">J</div><div class="char-morse">.---</div></div>
+            <div class="char-item"><div class="char-letter">K</div><div class="char-morse">-.-</div></div>
+            <div class="char-item"><div class="char-letter">L</div><div class="char-morse">.-..</div></div>
+            <div class="char-item"><div class="char-letter">M</div><div class="char-morse">--</div></div>
+            <div class="char-item"><div class="char-letter">N</div><div class="char-morse">-.</div></div>
+            <div class="char-item"><div class="char-letter">O</div><div class="char-morse">---</div></div>
+            <div class="char-item"><div class="char-letter">P</div><div class="char-morse">.--.</div></div>
+            <div class="char-item"><div class="char-letter">Q</div><div class="char-morse">--.-</div></div>
+            <div class="char-item"><div class="char-letter">R</div><div class="char-morse">.-.</div></div>
+            <div class="char-item"><div class="char-letter">S</div><div class="char-morse">...</div></div>
+            <div class="char-item"><div class="char-letter">T</div><div class="char-morse">-</div></div>
+            <div class="char-item"><div class="char-letter">U</div><div class="char-morse">..-</div></div>
+            <div class="char-item"><div class="char-letter">V</div><div class="char-morse">...-</div></div>
+            <div class="char-item"><div class="char-letter">W</div><div class="char-morse">.--</div></div>
+            <div class="char-item"><div class="char-letter">X</div><div class="char-morse">-..-</div></div>
+            <div class="char-item"><div class="char-letter">Y</div><div class="char-morse">-.--</div></div>
+            <div class="char-item"><div class="char-letter">Z</div><div class="char-morse">--..</div></div>
+            <div class="char-item"><div class="char-letter">0</div><div class="char-morse">-----</div></div>
+            <div class="char-item"><div class="char-letter">1</div><div class="char-morse">.----</div></div>
+            <div class="char-item"><div class="char-letter">2</div><div class="char-morse">..---</div></div>
+            <div class="char-item"><div class="char-letter">3</div><div class="char-morse">...--</div></div>
+            <div class="char-item"><div class="char-letter">4</div><div class="char-morse">....-</div></div>
+            <div class="char-item"><div class="char-letter">5</div><div class="char-morse">.....</div></div>
+            <div class="char-item"><div class="char-letter">6</div><div class="char-morse">-....</div></div>
+            <div class="char-item"><div class="char-letter">7</div><div class="char-morse">--...</div></div>
+            <div class="char-item"><div class="char-letter">8</div><div class="char-morse">---..</div></div>
+            <div class="char-item"><div class="char-letter">9</div><div class="char-morse">----.</div></div>
+        </div>
+    </div>
+
+    <!-- History -->
+    <div class="card" th:if="${user != null && history != null && !history.isEmpty()}">
+        <div class="card-header">
+            <h2 class="card-title">📜 Recent Translations</h2>
+            <button class="btn btn-secondary" onclick="clearHistory()">Clear History</button>
+        </div>
+        <div class="history-list">
+            <div class="history-item" th:each="item : ${history}">
+                <div class="history-type" th:text="${item.translationType == 'TEXT_TO_MORSE' ? '📝 Text → Morse' : '🔊 Morse → Text'}"></div>
+                <div class="history-text" th:text="${item.inputText}"></div>
+                <div>↓</div>
+                <div class="history-text" th:text="${item.outputText}"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function switchTab(tabId) {
+        document.querySelectorAll('.translator-content').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        event.target.classList.add('active');
+    }
+
+    function translateTextToMorse() {
+        const text = document.getElementById('textInput').value;
+        if (!text) {
+            document.getElementById('morseOutput').value = '';
+            return;
+        }
+
+        fetch('/translate/text-to-morse', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: text })
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('morseOutput').value = data.result;
+                }
+            });
+    }
+
+    function translateMorseToText() {
+        const morse = document.getElementById('morseInput').value;
+        const errorDiv = document.getElementById('morseError');
+
+        if (!morse) {
+            document.getElementById('textOutput').value = '';
+            errorDiv.style.display = 'none';
+            return;
+        }
+
+        fetch('/translate/morse-to-text', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ morse: morse })
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('textOutput').value = data.result;
+                    errorDiv.style.display = 'none';
+                } else {
+                    document.getElementById('textOutput').value = '';
+                    errorDiv.textContent = data.error;
+                    errorDiv.style.display = 'block';
+                }
+            });
+    }
+
+    function copyToClipboard(elementId) {
+        const text = document.getElementById(elementId).value;
+        navigator.clipboard.writeText(text).then(() => {
+            alert('Copied to clipboard!');
+        });
+    }
+
+    function clearFields(section) {
+        if (section === 'text-to-morse') {
+            document.getElementById('textInput').value = '';
+            document.getElementById('morseOutput').value = '';
+        } else {
+            document.getElementById('morseInput').value = '';
+            document.getElementById('textOutput').value = '';
+            document.getElementById('morseError').style.display = 'none';
+        }
+    }
+
+    function swapAndSwitch() {
+        const activeTab = document.querySelector('.translator-content.active').id;
+        if (activeTab === 'text-to-morse') {
+            const morse = document.getElementById('morseOutput').value;
+            document.getElementById('morseInput').value = morse;
+            switchTab('morse-to-text');
+            document.querySelectorAll('.tab')[1].classList.add('active');
+            document.querySelectorAll('.tab')[0].classList.remove('active');
+        } else {
+            const text = document.getElementById('textOutput').value;
+            document.getElementById('textInput').value = text;
+            switchTab('text-to-morse');
+            document.querySelectorAll('.tab')[0].classList.add('active');
+            document.querySelectorAll('.tab')[1].classList.remove('active');
+            translateTextToMorse();
+        }
+    }
+
+    function clearHistory() {
+        if (confirm('Clear all translation history?')) {
+            fetch('/translate/history', { method: 'DELETE' })
+                .then(() => location.reload());
+        }
+    }
+</script>
+</body>
+</html>

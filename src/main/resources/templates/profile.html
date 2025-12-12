@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - Morse Translator</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a href="/dashboard" class="logo">Morse<span>Code</span></a>
+    <div class="nav-links">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/translate">Translate</a>
+        <a href="/lessons">Lessons</a>
+        <a href="/leaderboard">Leaderboard</a>
+        <a href="/profile" class="active">Profile</a>
+    </div>
+    <div class="user-info">
+        <span class="streak-badge">🔥 <span th:text="${user.currentStreak}">0</span></span>
+        <span class="xp-badge" th:text="${user.totalXp} + ' XP'">0 XP</span>
+        <a href="/logout" class="btn btn-secondary">Logout</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <div class="card">
+        <div class="profile-header">
+            <div class="profile-avatar">
+                <span th:text="${user.firstName?.charAt(0)}">U</span>
+            </div>
+            <div>
+                <h1 th:text="${user.firstName + ' ' + user.lastName}">Full Name</h1>
+                <p style="color: #666;">@<span th:text="${user.username}">username</span></p>
+                <p th:if="${user.bio}" style="margin-top: 10px;" th:text="${user.bio}">Bio</p>
+            </div>
+        </div>
+
+        <div class="profile-stats">
+            <div class="stat-card">
+                <div class="stat-value" th:text="${user.totalXp}">0</div>
+                <div class="stat-label">Total XP</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" th:text="${user.currentStreak}">0</div>
+                <div class="stat-label">Current Streak</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" th:text="${user.longestStreak}">0</div>
+                <div class="stat-label">Longest Streak</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" th:text="${user.completedLessons.size()}">0</div>
+                <div class="stat-label">Lessons Done</div>
+            </div>
+        </div>
+
+        <div style="margin-top: 30px; display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="/profile/edit" class="btn btn-primary">✏️ Edit Profile</a>
+            <a href="/profile/settings" class="btn btn-secondary">⚙️ Settings</a>
+            <a href="/profile/change-password" class="btn btn-secondary">🔑 Change Password</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">📋 Account Details</h2>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+            <div>
+                <label style="color: #666; font-size: 14px;">Username</label>
+                <p style="font-size: 18px;" th:text="${user.username}">username</p>
+            </div>
+            <div>
+                <label style="color: #666; font-size: 14px;">Email</label>
+                <p style="font-size: 18px;" th:text="${user.email}">email@example.com</p>
+            </div>
+            <div>
+                <label style="color: #666; font-size: 14px;">Current Level</label>
+                <p style="font-size: 18px;" th:text="${user.currentLevel}">1</p>
+            </div>
+            <div>
+                <label style="color: #666; font-size: 14px;">Member Since</label>
+                <p style="font-size: 18px;" th:text="${#temporals.format(user.createdAt, 'MMM dd, yyyy')}">Jan 01, 2024</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" th:if="${history != null && !history.isEmpty()}">
+        <div class="card-header">
+            <h2 class="card-title">📜 Recent Translations</h2>
+        </div>
+        <div class="history-list">
+            <div class="history-item" th:each="item : ${history}">
+                <div class="history-type" th:text="${item.translationType == 'TEXT_TO_MORSE' ? '📝 Text → Morse' : '🔊 Morse → Text'}"></div>
+                <div class="history-text" th:text="${item.inputText}"></div>
+                <div>↓</div>
+                <div class="history-text" th:text="${item.outputText}"></div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

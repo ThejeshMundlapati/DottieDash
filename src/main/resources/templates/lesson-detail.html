@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Lesson ' + ${lesson.lessonNumber} + ' - Morse Translator'">Lesson - Morse Translator</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a href="/dashboard" class="logo">Morse<span>Code</span></a>
+    <div class="nav-links">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/translate">Translate</a>
+        <a href="/lessons" class="active">Lessons</a>
+        <a href="/leaderboard">Leaderboard</a>
+        <a href="/profile">Profile</a>
+    </div>
+    <div class="user-info">
+        <span class="streak-badge">🔥 <span th:text="${user.currentStreak}">0</span></span>
+        <span class="xp-badge" th:text="${user.totalXp} + ' XP'">0 XP</span>
+        <a href="/logout" class="btn btn-secondary">Logout</a>
+    </div>
+</nav>
+
+<div class="container">
+    <a href="/lessons" class="btn btn-secondary" style="margin-bottom: 20px;">
+        ← Back to Lessons
+    </a>
+
+    <div class="card">
+        <div class="card-header">
+            <div>
+                    <span th:class="'lesson-difficulty ' + ${lesson.difficulty}"
+                          th:text="${lesson.difficulty}" style="margin-right: 10px;"></span>
+                <span class="lesson-xp" th:text="${lesson.xpReward} + ' XP'">50 XP</span>
+            </div>
+        </div>
+
+        <h1 style="margin-bottom: 10px;">
+            Lesson <span th:text="${lesson.lessonNumber}">1</span>:
+            <span th:text="${lesson.title}">Title</span>
+        </h1>
+        <p style="color: #666; margin-bottom: 30px;" th:text="${lesson.description}">Description</p>
+
+        <h2 style="margin-bottom: 20px;">📖 Learn These Characters</h2>
+
+        <div class="char-grid" style="margin-bottom: 30px;">
+            <div class="char-item" th:each="entry : ${characterMorse}"
+                 style="padding: 25px; background: linear-gradient(135deg, #667eea22, #764ba222);">
+                <div class="char-letter" style="font-size: 36px;" th:text="${entry.key}">A</div>
+                <div class="char-morse" style="font-size: 24px; letter-spacing: 5px;" th:text="${entry.value}">.-</div>
+            </div>
+        </div>
+
+        <div style="background: #f5f5f5; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+            <h3 style="margin-bottom: 15px;">💡 Tips for Learning</h3>
+            <ul style="padding-left: 20px; color: #666;">
+                <li style="margin-bottom: 10px;">A dot (.) is a short signal, a dash (-) is a long signal</li>
+                <li style="margin-bottom: 10px;">Practice saying the pattern out loud: "dit" for dot, "dah" for dash</li>
+                <li style="margin-bottom: 10px;">Try to associate each pattern with its character visually</li>
+                <li>Regular practice helps build muscle memory!</li>
+            </ul>
+        </div>
+
+        <div style="text-align: center;">
+            <a th:href="@{/lessons/{num}/practice(num=${lesson.lessonNumber})}"
+               class="btn btn-primary" style="font-size: 18px; padding: 15px 40px;">
+                🎯 Start Practice
+            </a>
+        </div>
+    </div>
+</div>
+</body>
+</html>
